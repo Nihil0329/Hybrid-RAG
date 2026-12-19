@@ -1,0 +1,83 @@
+
+[
+  {
+    "question": "What is Payflow API?",
+    "ground_truth": "Payflow API is a payment processing API that allows applications to process payments."
+  },
+  {
+    "question": "What is the primary purpose of Payflow API?",
+    "ground_truth": "The primary purpose of Payflow API is to allow applications to process payments."
+  },
+  {
+    "question": "What type of functionality does Payflow API provide?",
+    "ground_truth": "Payflow API provides payment processing functionality for applications."
+  },
+  {
+    "question": "How does Payflow API help applications?",
+    "ground_truth": "Payflow API allows applications to process payments."
+  },
+  {
+    "question": "How does authentication work in Payflow API?",
+    "ground_truth": "Users authenticate via POST /auth/login with email and password to receive a bearer JWT access_token that expires in 3600 seconds. Protected API requests must include the Authorization: Bearer <access_token> header."
+  },
+  {
+    "question": "Which endpoint is used for authentication?",
+    "ground_truth": "The POST /auth/login endpoint is used for user authentication."
+  },
+  {
+    "question": "Which HTTP method is used for user login?",
+    "ground_truth": "The POST HTTP method is used with the /auth/login endpoint."
+  },
+  {
+    "question": "What credentials are required to authenticate with Payflow API?",
+    "ground_truth": "Users need their email and password to authenticate through POST /auth/login."
+  },
+  {
+    "question": "What happens after a successful login?",
+    "ground_truth": "After successful authentication, the API returns a bearer JWT access_token."
+  },
+  {
+    "question": "What type of token does Payflow API provide after authentication?",
+    "ground_truth": "Payflow API provides a bearer JWT access_token after successful authentication."
+  },
+  {
+    "question": "How long does the Payflow API access token remain valid?",
+    "ground_truth": "The JWT access_token expires after 3600 seconds."
+  },
+  {
+    "question": "What is the expiration time of the JWT access token?",
+    "ground_truth": "The JWT access_token has an expiration time of 3600 seconds."
+  },
+  {
+    "question": "How should an access token be included in API requests?",
+    "ground_truth": "The access token must be included in the Authorization header using the format Bearer <access_token>."
+  },
+  {
+    "question": "What authorization header is required for protected endpoints?",
+    "ground_truth": "Protected endpoints require the Authorization: Bearer <access_token> header."
+  },
+  {
+    "question": "Are authentication credentials and access tokens the same?",
+    "ground_truth": "No. Users authenticate using their email and password, and the API returns a bearer JWT access_token after successful authentication."
+  },
+  {
+    "question": "What payment methods are supported by Payflow API?",
+    "ground_truth": "PayFlow supports UPI, CARD, and NETBANKING payment methods."
+  },
+  {
+    "question": "Does Payflow API support UPI payments?",
+    "ground_truth": "Yes. UPI is one of the payment methods supported by PayFlow."
+  },
+  {
+    "question": "Can users make card payments through Payflow?",
+    "ground_truth": "Yes. CARD is one of the payment methods supported by PayFlow."
+  },
+  {
+    "question": "Does Payflow support net banking?",
+    "ground_truth": "Yes. NETBANKING is one of the payment methods supported by PayFlow."
+  },
+  {
+    "question": "List all the payment methods supported by Payflow.",
+    "ground_truth": "PayFlow supports three payment methods: UPI, CARD, and NETBANKING."
+  }
+]

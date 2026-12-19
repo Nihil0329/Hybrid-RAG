@@ -1,0 +1,74 @@
+__pycache__
+# ==============================
+# Python cache files
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ==============================
+# Virtual environments
+# ==============================
+.venv/
+venv/
+env/
+
+# ==============================
+# Environment variables / Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# IDE and editor
+# ==============================
+.vscode/
+.idea/
+
+# ==============================
+# Testing and coverage
+# ==============================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# ==============================
+# Logs
+# ==============================
+*.log
+logs/
+
+# ==============================
+# Evaluation outputs
+# ==============================
+evaluation/results/
+evaluation/reports/
+evaluation/*.csv
+evaluation/*.json
+!evaluation/questions.json
+
+# ==============================
+# Local vector database
+# ==============================
+chroma_data/
+
+# ==============================
+# Jupyter
+# ==============================
+.ipynb_checkpoints/
+
+# ==============================
+# Build and distribution
+# ==============================
+build/
+dist/
+*.egg-info/
+
+# ==============================
+# OS generated files
+# ==============================
+.DS_Store
+Thumbs.db

@@ -1,0 +1,436 @@
+# PayFlow API – Technical Documentation
+
+**Product:** PayFlow Payment Processing Platform  
+**Version:** 2.1  
+**Last Updated:** December 2026
+
+---
+
+# 1. Introduction
+
+PayFlow is a REST-based payment processing platform that allows businesses to accept, process, track, and manage online payments.
+
+The platform provides secure payment transactions, refund management, customer authentication, transaction monitoring, and payment status tracking.
+
+The API follows REST architecture and uses JSON for request and response communication.
+
+### Core Features
+
+- Payment creation and processing.
+- Customer authentication using JWT.
+- Payment status tracking.
+- Refund processing.
+- Transaction history.
+- Webhook notifications.
+- Role-based access control.
+
+### Base URL
+
+`https://api.payflow.example.com/v2`
+
+---
+
+# 2. Authentication
+
+PayFlow uses JSON Web Tokens (JWT) to authenticate API requests.
+
+Clients must obtain an access token before accessing protected endpoints.
+
+### Authentication Endpoint
+
+`POST /auth/login`
+
+**Request:**
+
+```json
+{
+  "email": "user@example.com",
+  "password": "SecurePassword123"
+}
+```
+
+**Response:**
+
+```json
+{
+  "access_token": "eyJhbGciOiJIUzI1NiJ9.example",
+  "token_type": "bearer",
+  "expires_in": 3600
+}
+```
+
+### Authorization Header
+
+All protected API requests must include:
+
+`Authorization: Bearer <access_token>`
+
+### Token Expiration
+
+- Access tokens expire after 3600 seconds.
+- Expired tokens return HTTP 401.
+- Users must authenticate again to obtain a new token.
+- Invalid tokens are rejected by the authentication middleware.
+
+### Security Rules
+
+1. Never store passwords in plain text.
+2. Use HTTPS for all API communications.
+3. Do not expose access tokens in application logs.
+4. Validate JWT signatures before processing requests.
+
+---
+
+# 3. Payment Management
+
+The payment module handles payment creation, processing, and status tracking.
+
+### 3.1 Create Payment
+
+**Endpoint:** `POST /payments`
+
+**Description:** Creates a new payment transaction.
+
+**Request:**
+
+```json
+{
+  "customer_id": "CUS-1024",
+  "amount": 2500.00,
+  "currency": "INR",
+  "payment_method": "UPI"
+}
+```
+
+**Response:**
+
+```json
+{
+  "payment_id": "PAY-2026-1001",
+  "status": "PENDING",
+  "amount": 2500.00,
+  "currency": "INR"
+}
+```
+
+### 3.2 Retrieve Payment
+
+**Endpoint:** `GET /payments/{payment_id}`
+
+Retrieves payment information using a unique payment identifier.
+
+Example:
+
+`GET /payments/PAY-2026-1001`
+
+### 3.3 Payment Status
+
+PayFlow supports the following payment statuses:
+
+| Status | Description |
+|---|---|
+| PENDING | Payment initiated but not completed |
+| PROCESSING | Payment is being processed |
+| SUCCESS | Payment completed successfully |
+| FAILED | Payment processing failed |
+| REFUNDED | Payment amount refunded |
+
+### 3.4 Payment Processing Workflow
+
+1. Customer initiates a payment.
+2. API validates the payment request.
+3. System verifies customer information.
+4. Payment gateway processes the transaction.
+5. Transaction status is updated.
+6. Webhook notification is triggered.
+7. Customer receives the payment result.
+
+---
+
+# 4. Refund Management
+
+The refund module allows merchants to return previously collected payment amounts.
+
+### Create Refund
+
+**Endpoint:** `POST /payments/{payment_id}/refund`
+
+**Request:**
+
+```json
+{
+  "amount": 500.00,
+  "reason": "Customer requested refund"
+}
+```
+
+**Response:**
+
+```json
+{
+  "refund_id": "REF-2026-501",
+  "payment_id": "PAY-2026-1001",
+  "status": "PROCESSING",
+  "amount": 500.00
+}
+```
+
+### Refund Business Rules
+
+- Only successful payments can be refunded.
+- Refund amount cannot exceed the original payment amount.
+- Multiple partial refunds are permitted.
+- Total refunded amount cannot exceed the original transaction amount.
+- Refund processing generally takes 5–7 business days.
+
+### Refund Error Codes
+
+| Error Code | Description |
+|---|---|
+| REF_001 | Payment does not exist |
+| REF_002 | Payment is not eligible for refund |
+| REF_003 | Refund amount exceeds payment amount |
+| REF_004 | Refund already completed |
+
+---
+
+# 5. Error Handling
+
+PayFlow uses standard HTTP status codes and application-specific error codes.
+
+### Common HTTP Errors
+
+| HTTP Code | Meaning | Description |
+|---|---|---|
+| 400 | Bad Request | Invalid request parameters |
+| 401 | Unauthorized | Authentication failed |
+| 403 | Forbidden | Insufficient permissions |
+| 404 | Not Found | Requested resource does not exist |
+| 409 | Conflict | Duplicate transaction |
+| 429 | Too Many Requests | API rate limit exceeded |
+| 500 | Internal Server Error | Unexpected server failure |
+
+### Application Error Codes
+
+| Error Code | Description | Resolution |
+|---|---|---|
+| PAY_001 | Invalid payment amount | Provide a positive amount |
+| PAY_002 | Unsupported currency | Use INR, USD, or EUR |
+| PAY_003 | Duplicate payment request | Check idempotency key |
+| PAY_004 | Payment gateway unavailable | Retry after a delay |
+| AUTH_001 | Invalid JWT token | Authenticate again |
+| AUTH_002 | Token expired | Generate a new access token |
+
+### Example Error Response
+
+```json
+{
+  "error_code": "PAY_003",
+  "message": "Duplicate payment request",
+  "timestamp": "2026-12-10T10:30:00Z"
+}
+```
+
+---
+
+# 6. API Rate Limiting
+
+PayFlow limits API requests to prevent excessive traffic and protect system availability.
+
+### Rate Limit Configuration
+
+- Standard users: 100 requests per minute.
+- Premium users: 500 requests per minute.
+- Admin users: 1000 requests per minute.
+
+When a client exceeds the configured limit, the API returns HTTP 429.
+
+### Response Headers
+
+- `X-RateLimit-Limit`: Maximum requests allowed.
+- `X-RateLimit-Remaining`: Remaining requests.
+- `X-RateLimit-Reset`: Time when the limit resets.
+
+Clients should implement exponential backoff when retrying rate-limited requests.
+
+---
+
+# 7. Webhook Notifications
+
+Webhooks allow PayFlow to notify external applications when payment events occur.
+
+### Supported Events
+
+- `payment.success`
+- `payment.failed`
+- `payment.refunded`
+- `refund.completed`
+
+### Example Webhook Payload
+
+```json
+{
+  "event": "payment.success",
+  "payment_id": "PAY-2026-1001",
+  "customer_id": "CUS-1024",
+  "amount": 2500.00,
+  "currency": "INR"
+}
+```
+
+### Webhook Security
+
+Every webhook request contains an `X-PayFlow-Signature` header.
+
+The receiving application must validate the signature using the configured webhook secret.
+
+Webhook consumers should implement idempotent event handling because the same event may be delivered more than once.
+
+---
+
+# 8. Environment Configuration
+
+PayFlow uses environment variables to manage application configuration.
+
+| Variable | Description | Example |
+|---|---|---|
+| DATABASE_URL | PostgreSQL connection URL | postgres://localhost/payflow |
+| JWT_SECRET | JWT signing secret | Stored securely |
+| JWT_EXPIRY | Access token expiration | 3600 |
+| PAYMENT_GATEWAY_URL | Payment gateway endpoint | https://gateway.example.com |
+| WEBHOOK_SECRET | Webhook signature secret | Stored securely |
+| API_RATE_LIMIT | Default request limit | 100 |
+
+Sensitive configuration values must never be committed to version control.
+
+---
+
+# 9. Database Schema
+
+PayFlow uses PostgreSQL for transaction and customer data storage.
+
+### Customers Table
+
+| Column | Type | Description |
+|---|---|---|
+| customer_id | VARCHAR(50) | Primary key |
+| name | VARCHAR(100) | Customer name |
+| email | VARCHAR(150) | Customer email |
+| created_at | TIMESTAMP | Registration date |
+
+### Payments Table
+
+| Column | Type | Description |
+|---|---|---|
+| payment_id | VARCHAR(50) | Primary key |
+| customer_id | VARCHAR(50) | Customer reference |
+| amount | DECIMAL(12,2) | Transaction amount |
+| currency | VARCHAR(3) | Payment currency |
+| payment_method | VARCHAR(20) | UPI, CARD, NETBANKING |
+| status | VARCHAR(20) | Payment status |
+| created_at | TIMESTAMP | Transaction date |
+
+### Refunds Table
+
+| Column | Type | Description |
+|---|---|---|
+| refund_id | VARCHAR(50) | Primary key |
+| payment_id | VARCHAR(50) | Payment reference |
+| amount | DECIMAL(12,2) | Refund amount |
+| reason | TEXT | Refund reason |
+| status | VARCHAR(20) | Refund status |
+
+---
+
+# 10. Troubleshooting Guide
+
+### Issue 1: Payment returns HTTP 401
+
+**Possible Cause:** JWT token has expired or is invalid.
+
+**Solution:**
+1. Verify the Authorization header.
+2. Check the token expiration time.
+3. Authenticate again.
+4. Retry the request with a valid token.
+
+### Issue 2: Duplicate payment transaction
+
+**Error Code:** PAY_003
+
+**Possible Cause:** The same payment request was submitted multiple times.
+
+**Solution:**
+
+Use an idempotency key to identify unique payment requests.
+
+Example:
+
+`Idempotency-Key: ORDER-1024-001`
+
+The API uses this key to prevent duplicate transaction processing.
+
+### Issue 3: Payment gateway unavailable
+
+**Error Code:** PAY_004
+
+**Possible Cause:** The external payment gateway is temporarily unavailable.
+
+**Solution:**
+
+Implement retry logic with exponential backoff. Avoid immediately sending repeated requests.
+
+### Issue 4: Refund request rejected
+
+**Error Code:** REF_002
+
+**Possible Cause:** The original payment has not reached SUCCESS status.
+
+**Solution:**
+
+Retrieve the payment status using `GET /payments/{payment_id}` and verify that it is SUCCESS before initiating a refund.
+
+---
+
+# 11. Performance and Best Practices
+
+1. Use pagination when retrieving transaction history.
+2. Implement database indexes on payment_id and customer_id.
+3. Use connection pooling for PostgreSQL.
+4. Cache frequently accessed customer information.
+5. Use asynchronous processing for webhook delivery.
+6. Implement structured application logging.
+7. Monitor API latency and error rates.
+8. Use idempotency keys to prevent duplicate transactions.
+
+---
+
+# 12. Frequently Asked Questions
+
+**Q1. How long does a JWT token remain valid?**
+
+A JWT access token remains valid for 3600 seconds.
+
+**Q2. Can a failed payment be refunded?**
+
+No. Only successful payments are eligible for refunds.
+
+**Q3. What happens when the API rate limit is exceeded?**
+
+The API returns HTTP 429 Too Many Requests.
+
+**Q4. How can duplicate payments be prevented?**
+
+Use the Idempotency-Key header with a unique value for every logical payment request.
+
+**Q5. Which database does PayFlow use?**
+
+PayFlow uses PostgreSQL.
+
+**Q6. How are webhook requests authenticated?**
+
+Webhook signatures are validated using the X-PayFlow-Signature header and the configured webhook secret.
+
+**Q7. What should a client do when a payment gateway is unavailable?**
+
+The client should retry with exponential backoff and avoid submitting duplicate payment requests.
