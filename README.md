@@ -1,4 +1,4 @@
-# Hybrid RAG
+# Hybrid RAG with BM25, Vector Search & Reciprocal Rank Fusion
 
 A Hybrid Retrieval-Augmented Generation project for answering questions about the PayFlow API documentation.
 
